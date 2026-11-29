@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Posture Detection</title>
+</head>
+<body style="text-align:center; font-family:Arial;">
+
+<h1>Posture Detection System</h1>
+
+<input type="file" id="imageInput">
+<br><br>
+
+<button onclick="predict()">Predict</button>
+
+<h2 id="result"></h2>
+
+<img id="poseImage" width="300"/>
+
+<script>
+function predict() {
+
+    let file = document.getElementById("imageInput").files[0];
+
+    let formData = new FormData();
+    formData.append("image", file);
+
+    fetch("http://127.0.0.1:5000/predict", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("result").innerHTML =
+            "Prediction: " + data.prediction +
+            "<br>Confidence: " + (data.confidence * 100).toFixed(2) + "%";
+
+        // Show 3D image if exists
+        if (data.image) {
+            document.getElementById("poseImage").src =
+                "data:image/png;base64," + data.image;
+        }
+    });
+}
+</script>
+
+</body>
+</html>
